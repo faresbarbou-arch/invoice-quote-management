@@ -1,0 +1,214 @@
+import React, { useState } from "react";
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  IconButton,
+  Avatar,
+  Box,
+  Menu,
+  MenuItem,
+  Tooltip,
+  useTheme,
+  InputBase,
+  alpha,
+  Divider,
+  styled
+} from "@mui/material";
+import {
+  Search as SearchIcon,
+  Brightness4 as Brightness4Icon,
+  Brightness7 as Brightness7Icon,
+  Settings as SettingsIcon,
+  Person as PersonIcon,
+  Logout as LogoutIcon,
+} from "@mui/icons-material";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+
+const StyledAppBar = styled(AppBar)(({ theme }) => ({
+  backgroundColor: theme.palette.background.paper,
+  color: theme.palette.text.primary,
+  boxShadow: theme.shadows[1],
+  height: 48, // Réduire la hauteur de la barre supérieure
+}));
+
+const SearchBox = styled("div")(({ theme }) => ({
+  position: "relative",
+  borderRadius: theme.shape.borderRadius,
+  backgroundColor: alpha(theme.palette.common.white, 0.15),
+  "&:hover": {
+    backgroundColor: alpha(theme.palette.common.white, 0.25),
+  },
+  marginLeft: 0,
+  width: "100%",
+  [theme.breakpoints.up("sm")]: {
+    marginLeft: theme.spacing(1),
+    width: "400px",
+  },
+}));
+
+const SearchIconWrapper = styled("div")(({ theme }) => ({
+  padding: theme.spacing(0, 2),
+  height: "100%",
+  position: "absolute",
+  pointerEvents: "none",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+}));
+
+const StyledInputBase = styled(InputBase)(({ theme }) => ({
+  color: "inherit",
+  "& .MuiInputBase-input": {
+    padding: theme.spacing(0.5, 1, 0.5, 0), // Réduire le padding pour s'adapter à la nouvelle hauteur
+    paddingLeft: `calc(1em + ${theme.spacing(4)})`,
+    transition: theme.transitions.create("width"),
+    width: "100%",
+    [theme.breakpoints.up("sm")]: {
+      width: "350px",
+      "&:focus": {
+        width: "400px",
+      },
+    },
+  },
+}));
+
+const TopBar = ({ title, darkMode, toggleDarkMode, user }) => {
+  const theme = useTheme();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+  const [anchorEl, setAnchorEl] = useState(null);
+
+  const handleProfileMenuOpen = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+    handleMenuClose();
+  };
+
+  const handleProfileClick = () => {
+    navigate("/profile");
+    handleMenuClose();
+  };
+
+  const handleSettingsClick = () => {
+    navigate("/parametres");
+    handleMenuClose();
+  };
+
+  const getUserInitials = () => {
+    if (!user || !user.name) return "U";
+    return user.name.charAt(0).toUpperCase();
+  };
+
+  return (
+    <StyledAppBar>
+      <Toolbar sx={{ 
+        minHeight: '48px !important', // Réduire la hauteur minimale
+        height: 48, // Hauteur fixe
+        padding: '0 16px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center'
+      }}>
+        <Typography variant="h6" noWrap component="div" sx={{ 
+          display: { xs: "none", sm: "block" }, 
+          fontWeight: 600,
+          mr: 2,
+          fontSize: '1.1rem' // Réduire légèrement la taille du texte pour s'adapter
+        }}>
+          {title}
+        </Typography>
+
+        <Box sx={{ flexGrow: 1, display: 'flex', justifyContent: 'center' }}>
+          <SearchBox>
+            <SearchIconWrapper>
+              <SearchIcon fontSize="small" /> {/* Réduire la taille de l'icône */}
+            </SearchIconWrapper>
+            <StyledInputBase 
+              placeholder="Rechercher..." 
+              inputProps={{ "aria-label": "search" }} 
+            />
+          </SearchBox>
+        </Box>
+
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          <Tooltip title="Mode sombre">
+            <IconButton onClick={toggleDarkMode} color="inherit" size="small">
+              {darkMode ? <Brightness7Icon fontSize="small" /> : <Brightness4Icon fontSize="small" />}
+            </IconButton>
+          </Tooltip>
+
+          <Tooltip title="Profil">
+            <IconButton 
+              edge="end" 
+              aria-haspopup="true" 
+              onClick={handleProfileMenuOpen} 
+              color="inherit"
+              size="small"
+            >
+              <Avatar sx={{ 
+                width: 28, // Réduire la taille de l'avatar
+                height: 28, 
+                bgcolor: theme.palette.primary.main,
+                fontSize: 12 // Réduire la taille de la police de l'avatar
+              }}>
+                {getUserInitials()}
+              </Avatar>
+            </IconButton>
+          </Tooltip>
+        </Box>
+      </Toolbar>
+
+      <Menu
+        anchorEl={anchorEl}
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "right",
+        }}
+        keepMounted
+        transformOrigin={{
+          vertical: "top",
+          horizontal: "right",
+        }}
+        open={Boolean(anchorEl)}
+        onClose={handleMenuClose}
+      >
+        {user && (
+          <Box sx={{ px: 2, py: 1 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
+              {user.name}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {user.email}
+            </Typography>
+            <Divider sx={{ my: 1 }} />
+          </Box>
+        )}
+        
+        <MenuItem onClick={handleProfileClick}>
+          <PersonIcon fontSize="small" sx={{ mr: 1 }} />
+          Mon profil
+        </MenuItem>
+        <MenuItem onClick={handleSettingsClick}>
+          <SettingsIcon fontSize="small" sx={{ mr: 1 }} />
+          Paramètres
+        </MenuItem>
+        <MenuItem onClick={handleLogout}>
+          <LogoutIcon fontSize="small" sx={{ mr: 1 }} />
+          Déconnexion
+        </MenuItem>
+      </Menu>
+    </StyledAppBar>
+  );
+};
+
+export default TopBar;

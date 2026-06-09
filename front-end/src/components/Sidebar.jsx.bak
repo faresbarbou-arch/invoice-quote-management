@@ -1,0 +1,247 @@
+import { useState } from "react"
+import { Link, useLocation } from "react-router-dom"
+import {
+  Box,
+  Drawer,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Collapse,
+  Divider,
+  IconButton,
+  Typography,
+  Avatar,
+  useTheme,
+  useMediaQuery,
+} from "@mui/material"
+import {
+  Dashboard as DashboardIcon,
+  Receipt as ReceiptIcon,
+  People as PeopleIcon,
+  Inventory as InventoryIcon,
+  Settings as SettingsIcon,
+  Business as BusinessIcon,
+  ExpandLess,
+  ExpandMore,
+  Menu as MenuIcon,
+  DesignServices as TemplateIcon,
+  ChevronRight as ChevronRightIcon,
+} from "@mui/icons-material"
+import { styled } from "@mui/material/styles"
+
+const drawerWidth = 260
+
+const LogoContainer = styled(Box)(({ theme }) => ({
+  display: "flex",
+  alignItems: "center",
+  padding: theme.spacing(2),
+  height: "64px",
+  backgroundColor: theme.palette.mode === "dark" ? "#1a237e" : "#1a237e",
+  color: "#fff",
+}))
+
+const StyledDrawer = styled(Drawer)(({ theme, open }) => ({
+  width: drawerWidth,
+  flexShrink: 0,
+  "& .MuiDrawer-paper": {
+    width: drawerWidth,
+    boxSizing: "border-box",
+    backgroundColor: theme.palette.mode === "dark" ? "#1e1e2d" : "#1a237e",
+    color: "#fff",
+    borderRight: "none",
+  },
+}))
+
+const StyledListItemButton = styled(ListItemButton)(({ theme, active }) => ({
+  margin: "4px 8px",
+  borderRadius: "8px",
+  color: active ? "#fff" : "rgba(255, 255, 255, 0.7)",
+  backgroundColor: active ? "rgba(255, 255, 255, 0.1)" : "transparent",
+  "&:hover": {
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    color: "#fff",
+  },
+}))
+
+const StyledListItemIcon = styled(ListItemIcon)(({ theme, active }) => ({
+  color: active ? "#fff" : "rgba(255, 255, 255, 0.7)",
+  minWidth: "40px",
+}))
+
+const StyledListItemText = styled(ListItemText)(({ theme, active }) => ({
+  "& .MuiTypography-root": {
+    fontWeight: active ? 600 : 400,
+  },
+}))
+
+const Sidebar = ({ darkMode }) => {
+  const location = useLocation()
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"))
+  const [open, setOpen] = useState(true)
+  const [documentsOpen, setDocumentsOpen] = useState(true)
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  const handleDrawerToggle = () => {
+    setMobileOpen(!mobileOpen)
+  }
+
+  const handleDocumentsClick = () => {
+    setDocumentsOpen(!documentsOpen)
+  }
+
+  const isActive = (path) => {
+    return location.pathname === path || location.pathname.startsWith(`${path}/`)
+  }
+
+  const drawer = (
+    <>
+      <LogoContainer>
+        <Avatar sx={{ bgcolor: "#fff", color: "#1a237e", mr: 1 }}>A</Avatar>
+        <Typography variant="h6" component="div" sx={{ flexGrow: 1, fontWeight: "bold" }}>
+          Abby Pro
+        </Typography>
+      </LogoContainer>
+      <Divider sx={{ backgroundColor: "rgba(255, 255, 255, 0.1)" }} />
+      <List component="nav" sx={{ p: 1 }}>
+        <ListItem disablePadding>
+          <StyledListItemButton component={Link} to="/" active={isActive("/")}>
+            <StyledListItemIcon active={isActive("/")}>
+              <DashboardIcon />
+            </StyledListItemIcon>
+            <StyledListItemText primary="Analyses" active={isActive("/")} />
+          </StyledListItemButton>
+        </ListItem>
+
+        <ListItem disablePadding>
+          <StyledListItemButton onClick={handleDocumentsClick}>
+            <StyledListItemIcon active={false}>
+              <ReceiptIcon />
+            </StyledListItemIcon>
+            <StyledListItemText primary="Facturation" active={false} />
+            {documentsOpen ? <ExpandLess /> : <ExpandMore />}
+          </StyledListItemButton>
+        </ListItem>
+
+        <Collapse in={documentsOpen} timeout="auto" unmountOnExit>
+          <List component="div" disablePadding>
+            <ListItem disablePadding>
+              <StyledListItemButton component={Link} to="/factures" active={isActive("/factures")} sx={{ pl: 4 }}>
+                <StyledListItemIcon active={isActive("/factures")}>
+                  <ChevronRightIcon fontSize="small" />
+                </StyledListItemIcon>
+                <StyledListItemText primary="Factures" active={isActive("/factures")} />
+              </StyledListItemButton>
+            </ListItem>
+
+            <ListItem disablePadding>
+              <StyledListItemButton component={Link} to="/devis" active={isActive("/devis")} sx={{ pl: 4 }}>
+                <StyledListItemIcon active={isActive("/devis")}>
+                  <ChevronRightIcon fontSize="small" />
+                </StyledListItemIcon>
+                <StyledListItemText primary="Devis" active={isActive("/devis")} />
+              </StyledListItemButton>
+            </ListItem>
+          </List>
+        </Collapse>
+
+        <ListItem disablePadding>
+          <StyledListItemButton component={Link} to="/clients" active={isActive("/clients")}>
+            <StyledListItemIcon active={isActive("/clients")}>
+              <PeopleIcon />
+            </StyledListItemIcon>
+            <StyledListItemText primary="Clients" active={isActive("/clients")} />
+          </StyledListItemButton>
+        </ListItem>
+
+        <ListItem disablePadding>
+          <StyledListItemButton component={Link} to="/produits" active={isActive("/produits")}>
+            <StyledListItemIcon active={isActive("/produits")}>
+              <InventoryIcon />
+            </StyledListItemIcon>
+            <StyledListItemText primary="Produits" active={isActive("/produits")} />
+          </StyledListItemButton>
+        </ListItem>
+
+        <ListItem disablePadding>
+          <StyledListItemButton component={Link} to="/templates" active={isActive("/templates")}>
+            <StyledListItemIcon active={isActive("/templates")}>
+              <TemplateIcon />
+            </StyledListItemIcon>
+            <StyledListItemText primary="Templates" active={isActive("/templates")} />
+          </StyledListItemButton>
+        </ListItem>
+
+        <ListItem disablePadding>
+          <StyledListItemButton component={Link} to="/entreprise" active={isActive("/entreprise")}>
+            <StyledListItemIcon active={isActive("/entreprise")}>
+              <BusinessIcon />
+            </StyledListItemIcon>
+            <StyledListItemText primary="Entreprise" active={isActive("/entreprise")} />
+          </StyledListItemButton>
+        </ListItem>
+
+        <ListItem disablePadding>
+          <StyledListItemButton component={Link} to="/parametres" active={isActive("/parametres")}>
+            <StyledListItemIcon active={isActive("/parametres")}>
+              <SettingsIcon />
+            </StyledListItemIcon>
+            <StyledListItemText primary="Paramètres" active={isActive("/parametres")} />
+          </StyledListItemButton>
+        </ListItem>
+      </List>
+    </>
+  )
+
+  return (
+    <>
+      {isMobile ? (
+        <>
+          <IconButton
+            color="inherit"
+            aria-label="open drawer"
+            edge="start"
+            onClick={handleDrawerToggle}
+            sx={{
+              position: "fixed",
+              top: 12,
+              left: 12,
+              zIndex: 1300,
+              backgroundColor: theme.palette.background.paper,
+              boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
+              display: { md: "none" },
+            }}
+          >
+            <MenuIcon />
+          </IconButton>
+          <Drawer
+            variant="temporary"
+            open={mobileOpen}
+            onClose={handleDrawerToggle}
+            ModalProps={{
+              keepMounted: true,
+            }}
+            sx={{
+              display: { xs: "block", md: "none" },
+              "& .MuiDrawer-paper": {
+                width: drawerWidth,
+                backgroundColor: theme.palette.mode === "dark" ? "#1e1e2d" : "#1a237e",
+                color: "#fff",
+              },
+            }}
+          >
+            {drawer}
+          </Drawer>
+        </>
+      ) : (
+        <StyledDrawer variant="permanent" open={open}>
+          {drawer}
+        </StyledDrawer>
+      )}
+    </>
+  )
+}
+
+export default Sidebar

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100">
+  <rect x="10" y="10" width="280" height="80" rx="10" fill="#1a237e" />
+  <text x="150" y="50" font-family="Arial" font-size="20" fill="white" text-anchor="middle">MON COMPTE</text>
+  <text x="150" y="75" font-family="Arial" font-size="20" fill="white" text-anchor="middle">FORMATION</text>
+</svg>

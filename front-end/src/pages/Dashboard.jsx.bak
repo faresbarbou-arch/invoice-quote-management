@@ -1,0 +1,254 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import {
+  Box,
+  Typography,
+  Grid,
+  Card,
+  CardContent,
+  LinearProgress,
+  Divider,
+  Paper,
+  Tab,
+  Tabs,
+  useTheme,
+} from "@mui/material"
+import {
+  Receipt as FactureIcon,
+  Description as DevisIcon,
+  People as ClientIcon,
+  AttachMoney as RevenueIcon,
+  CalendarToday as CalendarIcon,
+} from "@mui/icons-material"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
+import factureService from "../services/factureService"
+import devisService from "../services/devisService"
+import clientService from "../services/clientService"
+import { useAuth } from "../contexts/AuthContext"
+
+const Dashboard = () => {
+  const [stats, setStats] = useState(null)
+  const [chartData, setChartData] = useState([])
+  const [tabValue, setTabValue] = useState(0)
+  const [timeRange, setTimeRange] = useState("month")
+  const theme = useTheme()
+  const { currentUser } = useAuth() // Récupérer l'utilisateur connecté
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [factures, devis, clients] = await Promise.all([
+          factureService.getFactures(),
+          devisService.getDevis(),
+          clientService.getClients(),
+        ])
+
+        // Calcul des statistiques
+        const paidInvoices = factures.filter((f) => f.statut === "PAID")
+        const totalRevenue = paidInvoices.reduce((sum, f) => sum + f.total * 1.2, 0)
+        const pendingInvoices = factures.filter((f) => f.statut === "SENT")
+        const overdueInvoices = pendingInvoices.filter(
+          (f) => new Date(f.dateÉmission) < new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+        )
+
+        setStats({
+          factures: factures.length,
+          paidInvoices: paidInvoices.length,
+          pendingInvoices: pendingInvoices.length,
+          overdueInvoices: overdueInvoices.length,
+          devis: devis.length,
+          acceptedDevis: devis.filter((d) => d.statut === "ACCEPTED").length,
+          clients: clients.length,
+          totalRevenue,
+        })
+
+        // Générer des données pour le graphique (simulées)
+        const months = ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun", "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc"]
+        const currentYear = new Date().getFullYear()
+        const data = months.map((month, index) => ({
+          name: month,
+          revenue: Math.floor(Math.random() * 10000) + 5000,
+          invoices: Math.floor(Math.random() * 20) + 5,
+          year: currentYear,
+        }))
+        setChartData(data)
+      } catch (error) {
+        console.error("Error fetching dashboard data:", error)
+      }
+    }
+
+    // Vérifier que l'utilisateur est authentifié avant de charger les données
+    if (currentUser) {
+      fetchData()
+    }
+  }, [currentUser]) // Recharger les données si l'utilisateur change
+
+  if (!stats) {
+    return (
+      <Box sx={{ p: 3 }}>
+        <LinearProgress />
+      </Box>
+    )
+  }
+
+  return (
+    <Box sx={{ p: 3 }}>
+      <Typography variant="h4" gutterBottom>
+        Tableau de Bord
+        {currentUser && (
+          <Typography variant="subtitle1" color="text.secondary">
+            Bienvenue, {currentUser.name}
+          </Typography>
+        )}
+      </Typography>
+
+      <Tabs value={timeRange} onChange={(e, newValue) => setTimeRange(newValue)} sx={{ mb: 3 }}>
+        <Tab label="Ce mois" value="month" />
+        <Tab label="Ce trimestre" value="quarter" />
+        <Tab label="Cette année" value="year" />
+      </Tabs>
+
+      <Grid container spacing={3} sx={{ mb: 3 }}>
+        {/* Carte Revenus */}
+        <Grid item xs={12} sm={6} md={3}>
+          <Card>
+            <CardContent>
+              <Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
+                <RevenueIcon color="primary" sx={{ mr: 1 }} />
+                <Typography variant="h6">Revenus</Typography>
+              </Box>
+              <Typography variant="h4">
+                {new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(stats.totalRevenue)}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {stats.paidInvoices} factures payées
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Carte Factures */}
+        <Grid item xs={12} sm={6} md={3}>
+          <Card>
+            <CardContent>
+              <Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
+                <FactureIcon color="secondary" sx={{ mr: 1 }} />
+                <Typography variant="h6">Factures</Typography>
+              </Box>
+              <Typography variant="h4">{stats.factures}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {stats.pendingInvoices} en attente • {stats.overdueInvoices} en retard
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Carte Devis */}
+        <Grid item xs={12} sm={6} md={3}>
+          <Card>
+            <CardContent>
+              <Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
+                <DevisIcon color="success" sx={{ mr: 1 }} />
+                <Typography variant="h6">Devis</Typography>
+              </Box>
+              <Typography variant="h4">{stats.devis}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {stats.acceptedDevis} acceptés
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Carte Clients */}
+        <Grid item xs={12} sm={6} md={3}>
+          <Card>
+            <CardContent>
+              <Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
+                <ClientIcon color="warning" sx={{ mr: 1 }} />
+                <Typography variant="h6">Clients</Typography>
+              </Box>
+              <Typography variant="h4">{stats.clients}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                5 nouveaux ce mois
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+
+      <Grid container spacing={3}>
+        {/* Graphique des revenus */}
+        <Grid item xs={12} md={8}>
+          <Paper sx={{ p: 2, height: "400px" }}>
+            <Typography variant="h6" gutterBottom>
+              Revenus mensuels
+            </Typography>
+            <Divider sx={{ mb: 2 }} />
+            <ResponsiveContainer width="100%" height="90%">
+              <BarChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis />
+                <Tooltip
+                  formatter={(value) => [
+                    value.toLocaleString("fr-FR", { style: "currency", currency: "EUR" }),
+                    "Montant",
+                  ]}
+                />
+                <Bar dataKey="revenue" fill={theme.palette.primary.main} name="Revenus" />
+              </BarChart>
+            </ResponsiveContainer>
+          </Paper>
+        </Grid>
+
+        {/* Dernières activités */}
+        <Grid item xs={12} md={4}>
+          <Paper sx={{ p: 2, height: "400px", overflow: "auto" }}>
+            <Typography variant="h6" gutterBottom>
+              Activités récentes
+            </Typography>
+            <Divider sx={{ mb: 2 }} />
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              {[...Array(5)].map((_, i) => (
+                <Box
+                  key={i}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    p: 1,
+                    borderRadius: 1,
+                    bgcolor: i === 0 ? "action.hover" : "transparent",
+                  }}
+                >
+                  <Box
+                    sx={{
+                      bgcolor: theme.palette.primary.light,
+                      color: "white",
+                      p: 1,
+                      borderRadius: "50%",
+                      mr: 2,
+                    }}
+                  >
+                    <CalendarIcon fontSize="small" />
+                  </Box>
+                  <Box>
+                    <Typography variant="body2" fontWeight={500}>
+                      Nouvelle facture créée
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Il y a {i + 1} jour{i > 0 ? "s" : ""}
+                    </Typography>
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          </Paper>
+        </Grid>
+      </Grid>
+    </Box>
+  )
+}
+
+export default Dashboard
+

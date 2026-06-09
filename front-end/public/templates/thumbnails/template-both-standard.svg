@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="300" height="200" viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="300" height="200" fill="white"/>
+  <rect width="300" height="40" fill="#e67e22"/>
+  <text x="150" y="25" font-family="Arial" font-size="16" font-weight="bold" fill="white" text-anchor="middle">FACTURE / DEVIS</text>
+
+  <text x="20" y="60" font-family="Arial" font-size="12" fill="#333333">ÉMETTEUR</text>
+  <text x="20" y="75" font-family="Arial" font-size="12" fill="#333333">Votre Entreprise</text>
+
+  <text x="280" y="60" font-family="Arial" font-size="12" fill="#333333" text-anchor="end">DESTINATAIRE</text>
+  <text x="280" y="75" font-family="Arial" font-size="12" fill="#333333" text-anchor="end">Client Exemple</text>
+
+  <rect x="20" y="100" width="260" height="25" fill="#e67e22"/>
+
+  <text x="30" y="117" font-family="Arial" font-size="12" font-weight="bold" fill="white">Description</text>
+  <text x="150" y="117" font-family="Arial" font-size="12" font-weight="bold" fill="white" text-anchor="middle">Quantité</text>
+  <text x="270" y="117" font-family="Arial" font-size="12" font-weight="bold" fill="white" text-anchor="end">Total</text>
+
+  <text x="30" y="145" font-family="Arial" font-size="12" fill="#333333">Produit/Service 1</text>
+  <text x="150" y="145" font-family="Arial" font-size="12" fill="#333333" text-anchor="middle">1</text>
+  <text x="270" y="145" font-family="Arial" font-size="12" fill="#333333" text-anchor="end">100.00</text>
+
+  <rect x="180" y="170" width="100" height="25" fill="#e67e22"/>
+  <text x="230" y="187" font-family="Arial" font-size="12" font-weight="bold" fill="white" text-anchor="middle">Total: 100.00</text>
+</svg>
